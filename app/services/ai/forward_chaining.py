@@ -4,6 +4,7 @@ from app.models import Rule
 
 
 RULE_DESCRIPTIONS = {
+    "R0-C": "Foto tidak mirip foto buah pada data latih; pengguna diminta mengambil foto ulang.",
     "R0-A": "Prediksi SVM dan Random Forest sepakat.",
     "R0-B": "Prediksi SVM dan Random Forest berbeda; pengguna diminta mengambil foto ulang.",
     "R1": "Keyakinan gabungan di bawah 60%; hasil tidak dapat ditentukan.",
@@ -117,6 +118,7 @@ def evaluate_forward_chaining(
     dark_spot_ratio,
     fruit_slug,
     dominant_color,
+    looks_like_fruit_photo=True,
 ):
     svm_confidence = svm_prediction.get("confidence")
     rf_confidence = rf_prediction.get("confidence")
@@ -147,6 +149,8 @@ def evaluate_forward_chaining(
         raise ValueError("fruit_slug is required")
     if not isinstance(dominant_color, str) or not dominant_color:
         raise ValueError("dominant_color is required")
+    if not isinstance(looks_like_fruit_photo, bool):
+        raise ValueError("looks_like_fruit_photo must be a boolean")
 
     facts = {
         "svm_class": svm_class,
@@ -157,6 +161,7 @@ def evaluate_forward_chaining(
         "dark_spot_ratio": dark_spot_ratio,
         "fruit_slug": fruit_slug,
         "dominant_color": dominant_color,
+        "looks_like_fruit_photo": looks_like_fruit_photo,
     }
     rules = Rule.query.filter_by(is_active=True).order_by(Rule.priority, Rule.code).all()
     return run_forward_chaining(facts, rules)

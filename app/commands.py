@@ -27,6 +27,25 @@ FRUITS = (
 
 RULES = (
     {
+        "code": "R0-C",
+        "priority": 0,
+        "conditions": {
+            "all": [
+                {
+                    "fact": "looks_like_fruit_photo",
+                    "operator": "equals",
+                    "value": False,
+                }
+            ]
+        },
+        "conclusion": {
+            "final_status": "Tidak dapat ditentukan",
+            "requires_retake": True,
+            "recommendation": "Buah tidak terdeteksi dengan jelas. Foto ulang satu buah apel, jeruk, atau pisang dengan latar polos dan cahaya terang.",
+            "stop": True,
+        },
+    },
+    {
         "code": "R0-A",
         "priority": 1,
         "conditions": {
