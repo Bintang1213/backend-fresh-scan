@@ -35,7 +35,13 @@ def serialize_scan(scan):
         "id": scan.id,
         "user_id": scan.user_id,
         "fruit": (
-            {"id": scan.fruit.id, "name": scan.fruit.name, "slug": scan.fruit.slug}
+            {
+                "id": scan.fruit.id,
+                "name": scan.fruit.name,
+                "slug": scan.fruit.slug,
+                "fresh_traits": scan.fruit.fresh_traits,
+                "storage_tips": scan.fruit.storage_tips,
+            }
             if scan.fruit
             else None
         ),

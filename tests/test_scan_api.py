@@ -129,6 +129,7 @@ class ScanApiTests(unittest.TestCase):
         history = self.client.get("/api/history?user_id=user-1").get_json()["data"]
         self.assertEqual(len(history), 2)
         self.assertEqual({h["final_status"] for h in history}, {"Segar", "Busuk"})
+        self.assertIn("Kulit kuning", history[0]["fruit"]["fresh_traits"])
         self.assertEqual(self.client.get("/api/history?user_id=other").get_json()["data"], [])
 
         scan_id = first.get_json()["data"]["id"]
