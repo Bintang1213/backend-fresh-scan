@@ -1,5 +1,6 @@
 from flask import Blueprint, jsonify
 
+from app.extensions import db
 from app.models import Fruit
 
 
@@ -29,5 +30,5 @@ def list_fruits():
 
 @fruit_bp.get("/fruits/<int:fruit_id>")
 def get_fruit(fruit_id):
-    fruit = Fruit.query.get_or_404(fruit_id)
+    fruit = db.get_or_404(Fruit, fruit_id)
     return jsonify({"status": "success", "data": serialize_fruit(fruit)}), 200
