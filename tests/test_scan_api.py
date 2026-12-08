@@ -198,6 +198,10 @@ class ScanApiTests(unittest.TestCase):
         foreign = self.client.post("/api/feedback", json={
             "scan_id": scan_id, "user_id": "other", "correct_status": "busuk"})
         self.assertEqual(foreign.status_code, 404)
+        bad_fruit = self.client.post("/api/feedback", json={
+            "scan_id": scan_id, "user_id": "user-1", "correct_status": "busuk",
+            "correct_fruit": "mangga"})
+        self.assertEqual(bad_fruit.status_code, 400)
 
         response = self.client.post("/api/feedback", json={
             "scan_id": scan_id, "user_id": "user-1", "correct_status": "busuk",
@@ -207,11 +211,21 @@ class ScanApiTests(unittest.TestCase):
         self.assertEqual(feedback["svm_predicted"], "segar")
         self.assertEqual(feedback["final_predicted"], "Segar")
         self.assertEqual(feedback["notes"], "ada jamur di bawah")
+        self.assertEqual(feedback["fruit_predicted"], "apel")
+        self.assertIsNone(feedback["correct_fruit"])
+
+        fixed_fruit = self.client.post("/api/feedback", json={
+            "scan_id": scan_id, "user_id": "user-1", "correct_status": "segar",
+            "correct_fruit": "jeruk"})
+        self.assertEqual(fixed_fruit.status_code, 201, fixed_fruit.get_json())
+        self.assertEqual(fixed_fruit.get_json()["data"]["correct_fruit"], "jeruk")
 
         summary = self.client.get("/api/evaluation/summary").get_json()["data"]
-        self.assertEqual(summary["feedback"]["total"], 1)
-        self.assertEqual(summary["feedback"]["svm_accuracy"], 0.0)
-        self.assertEqual(summary["feedback"]["final_accuracy"], 0.0)
+        self.assertEqual(summary["feedback"]["total"], 2)
+        self.assertEqual(summary["feedback"]["svm_accuracy"], 0.5)
+        self.assertEqual(summary["feedback"]["final_accuracy"], 0.5)
+        self.assertEqual(summary["feedback"]["fruit_reports"], 1)
+        self.assertEqual(summary["feedback"]["fruit_accuracy"], 0.0)
         self.assertEqual(summary["saved_scans"], {"total": 1, "by_status": {"Segar": 1}})
         self.assertIsNone(summary["offline_evaluation"])
 

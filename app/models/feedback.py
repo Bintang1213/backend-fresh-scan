@@ -14,6 +14,8 @@ class Feedback(db.Model):
     rf_predicted = db.Column(String(30), nullable=False)
     final_predicted = db.Column(String(40), nullable=False)
     correct_status = db.Column(String(30), nullable=False)
+    fruit_predicted = db.Column(String(50), nullable=True)
+    correct_fruit = db.Column(String(50), nullable=True)
     notes = db.Column(Text, nullable=True)
     created_at = db.Column(
         DateTime(timezone=True), nullable=False, server_default=func.now()
